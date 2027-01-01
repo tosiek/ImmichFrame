@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Text } from '@immich/ui';
 	import type { GeneralSettings } from '$lib/immichFrameApi';
-	import { getMaxFps, getSmoothFps, NATIVE_FPS } from '$lib/frame-rate';
+	import { getMaxFps, getSmoothFps, isLeftToBrowser } from '$lib/frame-rate';
 
 	interface Props {
 		settings: GeneralSettings;
@@ -23,8 +23,7 @@
 		SCREENS.map((screen) => {
 			// One step per pixel would need this many steps per second
 			const smooth = getSmoothFps(seconds, screen, settings);
-			// Beyond that the steps would be too large at any limit, and the browser keeps the animation
-			if (smooth > NATIVE_FPS) return { screen, fps: 0, step: 0 };
+			if (isLeftToBrowser(smooth, settings.animationMaxFps)) return { screen, fps: 0, step: 0 };
 			const fps = Math.min(limit, smooth);
 			return { screen, fps, step: Math.max(1, smooth / fps) };
 		})

@@ -7,7 +7,7 @@ import { get } from 'svelte/store';
 const MAX_FPS = 30;
 const MIN_FPS = 5;
 // Above this, the animation would need steps of more than two pixels at MAX_FPS
-export const NATIVE_FPS = MAX_FPS * 2;
+const NATIVE_FPS = MAX_FPS * 2;
 
 const DEFAULT_ZOOM_PERCENT = 30;
 const DEFAULT_PAN_PERCENT = 10;
@@ -141,12 +141,18 @@ const stepInBrowser = (animation: Animation, fps: number) => {
 };
 
 /**
- * Plays the zoom/pan of a slide at the lower frame rate, keeping its duration and easing. Where even
- * MAX_FPS would move the picture by more than two pixels per frame (very short intervals, or short
- * ones on a 4K screen) the browser keeps playing it as is.
+ * Whether the browser keeps playing the zoom and pan as they are: where even MAX_FPS would move the
+ * picture by more than two pixels per frame (very short intervals, or short ones on a 4K screen).
+ * A lower limit from the settings asks for larger steps, so it always applies.
  */
+export const isLeftToBrowser = (
+	smoothFps: number,
+	animationMaxFps = get(configStore).animationMaxFps
+) => getMaxFps(animationMaxFps) >= MAX_FPS && smoothFps > NATIVE_FPS;
+
+/** Plays the zoom/pan of a slide at the lower frame rate, keeping its duration and easing. */
 export const limitSlideFps = (element: Element, seconds: number) => {
-	if (isUnlimited() || getSmoothFps(seconds) > NATIVE_FPS) return;
+	if (isUnlimited() || isLeftToBrowser(getSmoothFps(seconds))) return;
 	const fps = getSlowAnimationFps(seconds);
 	// Browsers without getAnimations() keep playing the CSS animation as is.
 	for (const animation of element.getAnimations?.() ?? []) {

@@ -156,6 +156,8 @@ General:
   # Highest frame rate of the zoom and pan, 5 to 30. They are already drawn no more often than needed
   # for steps of about one pixel; a lower limit gives larger steps and less work for slow devices.
   # 0 switches the limit off: the zoom and pan are drawn on every screen refresh.
+  # With the limit at 30, a picture that moves too fast for steps (very short intervals, or short
+  # ones on a 4K screen) is also drawn on every screen refresh. A lower limit always applies.
   AnimationMaxFps: 30 # int
   # Lets the browser step through the zoom and pan on its own instead of a timer in the page.
   # Which of the two is cheaper depends on the device. Has no effect with AnimationMaxFps: 0.
