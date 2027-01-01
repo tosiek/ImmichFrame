@@ -28,7 +28,12 @@
 			return { screen, fps, step: Math.max(1, smooth / fps) };
 		})
 	);
-	const firstRough = $derived(rows.find((row) => row.step >= 1.5));
+	const rough = $derived(rows.filter((row) => row.step >= 1.5).map((row) => row.screen));
+	const roughScreens = $derived(
+		rough.length > 1
+			? `screens of ${rough.slice(0, -1).join(', ')} and ${rough.at(-1)} px`
+			: `a screen of ${rough[0]} px`
+	);
 </script>
 
 {#if moving}
@@ -60,9 +65,9 @@
 			</table>
 			<Text size="small" color="muted">
 				A step of about one pixel looks smooth.
-				{#if firstRough}
-					From {firstRough.screen} px on the picture moves in visible jumps: raise the frame rate limit,
-					or lower the zoom or pan so that fewer frames are needed.
+				{#if rough.length}
+					On {roughScreens} the picture moves in visible jumps: raise the frame rate limit, or lower the
+					zoom or pan so that fewer frames are needed.
 				{:else}
 					A slow device gets less work from a lower frame rate limit, a smaller zoom or a shorter
 					pan.
