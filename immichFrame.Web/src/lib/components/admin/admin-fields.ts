@@ -73,7 +73,7 @@ export const generalSections: SectionDef[] = [
 				type: 'number',
 				min: 0,
 				max: 30,
-				help: 'Lower values mean larger steps and less work for slow devices. 0: no limit, drawn on every screen refresh.'
+				help: '5 to 30. Lower values mean larger steps and less work for slow devices. 0: no limit, drawn on every screen refresh.'
 			},
 			{
 				key: 'zoomSteps',
