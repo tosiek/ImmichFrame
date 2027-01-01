@@ -12,13 +12,18 @@ export const NATIVE_FPS = MAX_FPS * 2;
 const DEFAULT_ZOOM_PERCENT = 30;
 const DEFAULT_PAN_PERCENT = 10;
 
+/** A setting as a whole number within its range. The default when it is missing or not a number. */
+const inRange = (value: unknown, min: number, max: number, fallback: number) => {
+	const setting = Math.round(Number(value ?? NaN));
+	return Number.isFinite(setting) ? Math.min(max, Math.max(min, setting)) : fallback;
+};
+
 /**
  * How much the picture grows, as a part of its size: on its own, and together with the pan, where
  * the zoom is two thirds of that (and starts above 1 to cover the pan).
  */
 export const getZoomRange = (zoomPercent = get(configStore).zoomPercent) => {
-	const setting = Math.round(Number(zoomPercent));
-	const percent = setting > 0 ? Math.min(50, Math.max(5, setting)) : DEFAULT_ZOOM_PERCENT;
+	const percent = inRange(zoomPercent, 5, 50, DEFAULT_ZOOM_PERCENT);
 	return { zoom: percent / 100, zoomWithPan: ((percent / 100) * 2) / 3 };
 };
 
@@ -27,8 +32,7 @@ export const getZoomRange = (zoomPercent = get(configStore).zoomPercent) => {
  * the picture out of view meanwhile: on its own, and as the smallest scale of a zoom with pan.
  */
 export const getPanRange = (panPercent = get(configStore).panPercent) => {
-	const setting = Math.round(Number(panPercent));
-	const percent = setting > 0 ? Math.min(20, Math.max(2, setting)) : DEFAULT_PAN_PERCENT;
+	const percent = inRange(panPercent, 2, 20, DEFAULT_PAN_PERCENT);
 	const pan = percent / 100;
 	return { pan, scale: 1 + pan, scaleWithZoom: 1 + pan * 1.5 };
 };
@@ -45,8 +49,9 @@ type MotionSettings = {
 
 /** The limit from the settings. A lower one trades larger steps for less work on slow devices. */
 export const getMaxFps = (animationMaxFps = get(configStore).animationMaxFps) => {
-	const limit = Math.round(Number(animationMaxFps));
-	return limit > 0 ? Math.min(MAX_FPS, Math.max(MIN_FPS, limit)) : MAX_FPS;
+	// 0 is "no limit", which isUnlimited() handles
+	if (Number(animationMaxFps ?? 0) === 0) return MAX_FPS;
+	return inRange(animationMaxFps, MIN_FPS, MAX_FPS, MAX_FPS);
 };
 
 /**
