@@ -83,10 +83,14 @@
 	});
 
 	// Once the picture covers the whole slide, drawing the background under it is wasted work
-	let slideWidth = $state(0);
-	let slideHeight = $state(0);
-	let boxWidth = $state(0);
-	let boxHeight = $state(0);
+	// Not rounded either: the page can be a fraction of a pixel wider, e.g. with browser zoom
+	let slideRect = $state<DOMRectReadOnly>();
+	const slideWidth = $derived(slideRect?.width ?? 0);
+	const slideHeight = $derived(slideRect?.height ?? 0);
+	// Not rounded to whole pixels, unlike clientWidth and clientHeight
+	let boxRect = $state<DOMRectReadOnly>();
+	const boxWidth = $derived(boxRect?.width ?? 0);
+	const boxHeight = $derived(boxRect?.height ?? 0);
 	let pictureRatio = $state(0);
 	// The background shows through a transparent picture, so it has to stay whole
 	const pictureOpaque = $derived(!transparentPictures.has(asset[0]));
@@ -109,7 +113,7 @@
 	const backgroundGap = $derived.by(() => {
 		const known = pictureOpaque && pictureSize.width > 0 && slideWidth > 0 && slideHeight > 0;
 		const free = (slide: number, picture: number) =>
-			known && slide - picture >= 1 ? (slide - picture) / 2 : 0;
+			known && slide - picture > 0.05 ? (slide - picture) / 2 : 0;
 		return {
 			known,
 			x: free(slideWidth, pictureSize.width),
@@ -272,8 +276,7 @@
 
 <div
 	class="immichframe_image relative place-self-center overflow-hidden"
-	bind:clientWidth={boxWidth}
-	bind:clientHeight={boxHeight}
+	bind:contentRect={boxRect}
 >
 	<!-- Container with zoom-effect -->
 	<div
@@ -376,8 +379,7 @@
 		class:invisible={pictureCoversSlide || backgroundStrips.length > 0}
 		src={thumbhashUrl}
 		alt="data"
-		bind:clientWidth={slideWidth}
-		bind:clientHeight={slideHeight}
+		bind:contentRect={slideRect}
 	/>
 	{#each backgroundStrips as { left, top, width, height }, i (i)}
 		<!-- The whole picture, cut to the strip: a CSS background would fade out at the cut -->
