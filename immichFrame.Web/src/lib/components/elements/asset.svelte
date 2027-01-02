@@ -143,14 +143,16 @@
 		// One pixel under the picture, so that rounding leaves no gap
 		const x = Math.min(slideWidth, Math.ceil(backgroundGap.x) + panReach.x + 1);
 		const y = Math.min(slideHeight, Math.ceil(backgroundGap.y) + panReach.y + 1);
+		// Strips and background reach one pixel past the slide: if it ends within a screen pixel, that
+		// pixel would stay black
 		const strips = [];
 		if (backgroundGap.x || panReach.x) {
-			strips.push({ left: 0, top: 0, width: x, height: slideHeight });
-			strips.push({ left: slideWidth - x, top: 0, width: x, height: slideHeight });
+			strips.push({ left: -1, top: -1, width: x + 1, height: slideHeight + 2 });
+			strips.push({ left: slideWidth - x, top: -1, width: x + 1, height: slideHeight + 2 });
 		}
 		if (backgroundGap.y || panReach.y) {
-			strips.push({ left: 0, top: 0, width: slideWidth, height: y });
-			strips.push({ left: 0, top: slideHeight - y, width: slideWidth, height: y });
+			strips.push({ left: -1, top: -1, width: slideWidth + 2, height: y + 1 });
+			strips.push({ left: -1, top: slideHeight - y, width: slideWidth + 2, height: y + 1 });
 		}
 		return strips;
 	});
@@ -389,7 +391,8 @@
 		>
 			<img
 				class="absolute max-w-none"
-				style="left: {-left}px; top: {-top}px; width: {slideWidth}px; height: {slideHeight}px"
+				style="left: {-left - 1}px; top: {-top - 1}px; width: {slideWidth +
+					2}px; height: {slideHeight + 2}px"
 				src={thumbhashUrl}
 				alt=""
 			/>
